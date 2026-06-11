@@ -36,7 +36,7 @@ import java_cup.runtime.Symbol;
 %}
 
 ESPACIO = [ \t\r\n\f]+
-LETRA = [A-Za-z_ÁÉÍÓÚÜÑáéíóúüñ]
+LETRA = [A-Za-z_\u00C1\u00C9\u00CD\u00D3\u00DA\u00DC\u00D1\u00E1\u00E9\u00ED\u00F3\u00FA\u00FC\u00F1]
 DIGITO = [0-9]
 NUMERO = {DIGITO}+
 IDENTIFICADOR = {LETRA}({LETRA}|{DIGITO})*

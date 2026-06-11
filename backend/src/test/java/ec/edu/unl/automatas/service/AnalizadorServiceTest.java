@@ -1,10 +1,12 @@
 package ec.edu.unl.automatas.service;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import ec.edu.unl.automatas.dto.AnalisisResponse;
 import ec.edu.unl.automatas.dto.EjemploDto;
+import ec.edu.unl.automatas.model.ResultadoLexico;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -17,6 +19,9 @@ class AnalizadorServiceTest {
 
     @Autowired
     private EjemploService ejemploService;
+
+    @Autowired
+    private LexerService lexerService;
 
     @Test
     void aceptaDiezCasosValidos() {
@@ -41,5 +46,16 @@ class AnalizadorServiceTest {
                     || !respuesta.erroresSemanticos().isEmpty();
             assertTrue(contieneErrores, ejemplo.titulo());
         }
+    }
+
+    @Test
+    void reconoceIdentificadoresConTildes() {
+        ResultadoLexico resultado = lexerService.analizar("INGREDIENT: 1 GRAMS OF az\u00facar;");
+
+        assertTrue(resultado.erroresLexicos().isEmpty());
+        assertEquals(
+                "az\u00facar",
+                resultado.tokens().get(resultado.tokens().size() - 2).lexema()
+        );
     }
 }
