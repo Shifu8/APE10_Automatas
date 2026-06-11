@@ -1,0 +1,135 @@
+import ec.edu.unl.automatas.model.ErrorAnalisis;
+import ec.edu.unl.automatas.model.NodoArbol;
+import ec.edu.unl.automatas.model.ProduccionAplicada;
+import ec.edu.unl.automatas.model.TokenAnalizado;
+import ec.edu.unl.automatas.service.ExcepcionSintactica;
+import java.util.ArrayList;
+import java.util.List;
+import java_cup.runtime.Symbol;
+
+parser code {:
+    private final List<ProduccionAplicada> produccionesAplicadas = new ArrayList<>();
+
+    public List<ProduccionAplicada> getProduccionesAplicadas() {
+        return produccionesAplicadas;
+    }
+
+    @Override
+    public void syntax_error(Symbol actual) {
+        throw crearExcepcion(actual);
+    }
+
+    @Override
+    public void unrecovered_syntax_error(Symbol actual) throws Exception {
+        throw crearExcepcion(actual);
+    }
+
+    private ExcepcionSintactica crearExcepcion(Symbol actual) {
+        int linea = actual == null ? 1 : Math.max(actual.left, 1);
+        int columna = actual == null ? 1 : Math.max(actual.right, 1);
+        String lexema = "EOF";
+        if (actual != null && actual.value instanceof TokenAnalizado token) {
+            linea = token.linea();
+            columna = token.columna();
+            lexema = token.lexema();
+        }
+        String mensaje = actual != null && actual.sym == sym.EOF
+                ? "Produccion incompleta. Se encontro fin de entrada."
+                : "Orden incorrecto de tokens cerca de '" + lexema + "'.";
+        return new ExcepcionSintactica(new ErrorAnalisis("SINTACTICO", mensaje, linea, columna, lexema));
+    }
+
+    private NodoArbol hojaToken(String nombre, TokenAnalizado token) {
+        return new NodoArbol(nombre + "(" + token.lexema() + ")");
+    }
+
+    private NodoArbol nodo(String nombre, NodoArbol... hijos) {
+        return new NodoArbol(nombre, List.of(hijos));
+    }
+
+    private NodoArbol registrar(String codigo, String produccion, NodoArbol arbol) {
+        produccionesAplicadas.add(new ProduccionAplicada(codigo, produccion, "Reducido a " + arbol.nombre()));
+        return arbol;
+    }
+:};
+
+terminal TokenAnalizado INGREDIENT, STEP, GRAMS, ML, OF, BOIL, ADD, FOR, MINUTES;
+terminal TokenAnalizado NUMERO, IDENTIFICADOR, DOS_PUNTOS, PUNTO_Y_COMA;
+
+non terminal NodoArbol Receta, ListaIngredientes, Ingrediente, ListaPasos, Paso, Accion;
+
+start with Receta;
+
+Receta ::=
+        ListaIngredientes:listaIngredientes ListaPasos:listaPasos
+        {: RESULT = registrar("P1", "Receta -> ListaIngredientes ListaPasos",
+                nodo("Receta", listaIngredientes, listaPasos)); :}
+        ;
+
+ListaIngredientes ::=
+        ListaIngredientes:lista Ingrediente:ingrediente
+        {: RESULT = registrar("P2", "ListaIngredientes -> ListaIngredientes Ingrediente",
+                nodo("ListaIngredientes", lista, ingrediente)); :}
+    |   Ingrediente:ingrediente
+        {: RESULT = registrar("P3", "ListaIngredientes -> Ingrediente",
+                nodo("ListaIngredientes", ingrediente)); :}
+        ;
+
+Ingrediente ::=
+        INGREDIENT:ingredient DOS_PUNTOS:dosPuntos NUMERO:numero GRAMS:grams OF:ofToken IDENTIFICADOR:identificador PUNTO_Y_COMA:puntoYComa
+        {: RESULT = registrar("P4", "Ingrediente -> INGREDIENT : NUMERO GRAMS OF IDENTIFICADOR ;",
+                nodo("Ingrediente",
+                        hojaToken("INGREDIENT", ingredient),
+                        hojaToken(":", dosPuntos),
+                        hojaToken("NUMERO", numero),
+                        hojaToken("GRAMS", grams),
+                        hojaToken("OF", ofToken),
+                        hojaToken("IDENTIFICADOR", identificador),
+                        hojaToken(";", puntoYComa))); :}
+    |   INGREDIENT:ingredient DOS_PUNTOS:dosPuntos NUMERO:numero ML:ml OF:ofToken IDENTIFICADOR:identificador PUNTO_Y_COMA:puntoYComa
+        {: RESULT = registrar("P5", "Ingrediente -> INGREDIENT : NUMERO ML OF IDENTIFICADOR ;",
+                nodo("Ingrediente",
+                        hojaToken("INGREDIENT", ingredient),
+                        hojaToken(":", dosPuntos),
+                        hojaToken("NUMERO", numero),
+                        hojaToken("ML", ml),
+                        hojaToken("OF", ofToken),
+                        hojaToken("IDENTIFICADOR", identificador),
+                        hojaToken(";", puntoYComa))); :}
+        ;
+
+ListaPasos ::=
+        ListaPasos:lista Paso:paso
+        {: RESULT = registrar("P6", "ListaPasos -> ListaPasos Paso",
+                nodo("ListaPasos", lista, paso)); :}
+    |   Paso:paso
+        {: RESULT = registrar("P7", "ListaPasos -> Paso",
+                nodo("ListaPasos", paso)); :}
+        ;
+
+Paso ::=
+        STEP:step NUMERO:numero DOS_PUNTOS:dosPuntos Accion:accion PUNTO_Y_COMA:puntoYComa
+        {: RESULT = registrar("P8", "Paso -> STEP NUMERO : Accion ;",
+                nodo("Paso",
+                        hojaToken("STEP", step),
+                        hojaToken("NUMERO", numero),
+                        hojaToken(":", dosPuntos),
+                        accion,
+                        hojaToken(";", puntoYComa))); :}
+        ;
+
+Accion ::=
+        BOIL:boil IDENTIFICADOR:identificador FOR:forToken NUMERO:numero MINUTES:minutes
+        {: RESULT = registrar("P9", "Accion -> BOIL IDENTIFICADOR FOR NUMERO MINUTES",
+                nodo("Accion",
+                        hojaToken("BOIL", boil),
+                        hojaToken("IDENTIFICADOR", identificador),
+                        hojaToken("FOR", forToken),
+                        hojaToken("NUMERO", numero),
+                        hojaToken("MINUTES", minutes))); :}
+    |   ADD:add IDENTIFICADOR:identificador
+        {: RESULT = registrar("P10", "Accion -> ADD IDENTIFICADOR",
+                nodo("Accion",
+                        hojaToken("ADD", add),
+                        hojaToken("IDENTIFICADOR", identificador))); :}
+        ;
