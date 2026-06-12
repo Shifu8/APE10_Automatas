@@ -53,6 +53,7 @@
                                     </pluginExecutionFilter>
                                     <action>
                                         <execute>
+                                            <runOnConfiguration>true</runOnConfiguration>
                                             <runOnIncremental>true</runOnIncremental>
                                         </execute>
                                     </action>
@@ -68,6 +69,23 @@
                                     </pluginExecutionFilter>
                                     <action>
                                         <execute>
+                                            <runOnConfiguration>true</runOnConfiguration>
+                                            <runOnIncremental>true</runOnIncremental>
+                                        </execute>
+                                    </action>
+                                </pluginExecution>
+                                <pluginExecution>
+                                    <pluginExecutionFilter>
+                                        <groupId>org.codehaus.mojo</groupId>
+                                        <artifactId>build-helper-maven-plugin</artifactId>
+                                        <versionRange>[${build-helper-maven-plugin.version},)</versionRange>
+                                        <goals>
+                                            <goal>add-source</goal>
+                                        </goals>
+                                    </pluginExecutionFilter>
+                                    <action>
+                                        <execute>
+                                            <runOnConfiguration>true</runOnConfiguration>
                                             <runOnIncremental>true</runOnIncremental>
                                         </execute>
                                     </action>
@@ -98,7 +116,6 @@
                     <symbolsInterface>true</symbolsInterface>
                     <expectedConflicts>0</expectedConflicts>
                     <noSummary>false</noSummary>
-                    <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
                 </configuration>
             </plugin>
             <plugin>
@@ -116,9 +133,28 @@
                     <lexDefinitions>
                         <lexDefinition>${project.basedir}/src/main/jflex/Lexer.flex</lexDefinition>
                     </lexDefinitions>
-                    <outputDirectory>${project.basedir}/src/main/java</outputDirectory>
                     <backup>false</backup>
                 </configuration>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <version>${build-helper-maven-plugin.version}</version>
+                <executions>
+                    <execution>
+                        <id>add-generated-sources</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${project.build.directory}/generated-sources/cup</source>
+                                <source>${project.build.directory}/generated-sources/jflex</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
             </plugin>
             <plugin>
                 <groupId>org.springframework.boot</groupId>

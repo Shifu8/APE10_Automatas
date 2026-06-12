@@ -4,6 +4,8 @@ import ec.edu.unl.automatas.model.ErrorAnalisis;
 
 public class ExcepcionSintactica extends RuntimeException {
 
+    private static final long serialVersionUID = 1L;
+
     private final ErrorAnalisis error;
 
     public ExcepcionSintactica(ErrorAnalisis error) {

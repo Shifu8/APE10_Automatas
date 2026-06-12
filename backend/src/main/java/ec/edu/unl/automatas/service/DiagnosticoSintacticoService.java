@@ -60,7 +60,6 @@ public class DiagnosticoSintacticoService {
     }
 
     private int validarIngrediente(List<TokenAnalizado> tokens, int indice, List<ErrorAnalisis> errores) {
-        TokenAnalizado ingrediente = tokens.get(indice);
         indice++;
         indice = esperar(tokens, indice, ":", "Se esperaba ':' despues de INGREDIENT.", errores);
         indice = esperar(tokens, indice, "NUMERO", "Se esperaba una cantidad numerica despues de ':'.", errores);
